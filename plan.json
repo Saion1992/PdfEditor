@@ -1,0 +1,7 @@
+{"operations": [
+ {"page": 2, "operation": "replace_text",
+  "target_text": "At 22 hours of life, he", "replacement_text": "At 22 hours of age, the baby"},
+ {"page": 2, "operation": "change_font_size", "font_size_delta": 1.25},
+ {"page": 3, "operation": "change_font_size", "font_size_delta": 1.25},
+ {"page": 4, "operation": "change_font_size", "font_size_delta": 1.25}
+]}

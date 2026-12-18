@@ -1,0 +1,8 @@
+pymupdf
+numpy
+opencv-python-headless
+pydantic
+streamlit
+pandas
+groq
+python-dotenv
