@@ -11,7 +11,8 @@ import streamlit as st
 from dotenv import load_dotenv
 
 # Read .env from the app's own folder (not the current directory), before the local imports.
-load_dotenv(Path(__file__).resolve().parent / ".env", override=True)
+ENV_FILE = Path(__file__).resolve().parent / ".env"
+load_dotenv(ENV_FILE, override=True, encoding="utf-8-sig")   # utf-8-sig: Notepad's BOM is harmless
 
 
 def find_tesseract():
@@ -54,8 +55,14 @@ st.title("PDF editor")
 st.caption("Change wording and body text size while keeping the page design.")
 
 if not TESSERACT:
-    st.error(f"Tesseract OCR was not found. TESSERACT_CMD is {os.getenv('TESSERACT_CMD')!r}. "
-             "Point it at tesseract.exe (or its folder) in .env, next to app.py.")
+    st.error(f"Tesseract OCR was not found. TESSERACT_CMD is {os.getenv('TESSERACT_CMD')!r}.")
+    st.write(f"The app looked for the settings file here: `{ENV_FILE}`")
+    st.write(f"File exists: **{ENV_FILE.exists()}**")
+    others = sorted(p.name for p in ENV_FILE.parent.glob(".env*"))
+    st.write(f"Files starting with .env in that folder: `{others}`")
+    st.write("It must be named exactly `.env` (not `.env.txt`) and contain a line like "
+             "`TESSERACT_CMD=C:\\Program Files\\Tesseract-OCR\\tesseract.exe`. "
+             "Save it, then restart Streamlit.")
     st.stop()
 
 upload = st.file_uploader("Upload a PDF", type="pdf")
