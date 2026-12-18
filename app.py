@@ -3,13 +3,35 @@ import hashlib
 import os
 import shutil
 import threading
+from pathlib import Path
 
 import pandas as pd
 import pymupdf as fitz
 import streamlit as st
 from dotenv import load_dotenv
 
-load_dotenv()   # before the local imports, which read settings from the environment
+# Read .env from the app's own folder (not the current directory), before the local imports.
+load_dotenv(Path(__file__).resolve().parent / ".env", override=True)
+
+
+def find_tesseract():
+    """Resolve TESSERACT_CMD (quotes, a folder, or an .exe) or PATH. Returns a path or None."""
+    configured = (os.getenv("TESSERACT_CMD") or "").strip().strip("\"'")
+    candidates = []
+    if configured:
+        p = Path(os.path.expandvars(os.path.expanduser(configured)))
+        candidates += [p, p / "tesseract.exe", p / "tesseract"]
+    candidates += [Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe"),
+                   Path(r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe")]
+    for c in candidates:
+        if c.is_file():
+            return str(c)
+    return shutil.which("tesseract")
+
+
+TESSERACT = find_tesseract()
+if TESSERACT:
+    os.environ["TESSERACT_CMD"] = TESSERACT     # editor.py reads this when it runs OCR
 
 import nl
 from editor import apply_edit_plan, extract_text
@@ -31,8 +53,9 @@ def preview(pdf: bytes, index: int) -> bytes:
 st.title("PDF editor")
 st.caption("Change wording and body text size while keeping the page design.")
 
-if not shutil.which(os.getenv("TESSERACT_CMD") or "tesseract"):
-    st.error("Tesseract OCR was not found. Install it, then add it to PATH or set TESSERACT_CMD in .env.")
+if not TESSERACT:
+    st.error(f"Tesseract OCR was not found. TESSERACT_CMD is {os.getenv('TESSERACT_CMD')!r}. "
+             "Point it at tesseract.exe (or its folder) in .env, next to app.py.")
     st.stop()
 
 upload = st.file_uploader("Upload a PDF", type="pdf")
